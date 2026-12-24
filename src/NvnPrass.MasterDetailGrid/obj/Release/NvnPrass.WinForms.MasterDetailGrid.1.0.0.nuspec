@@ -10,7 +10,7 @@
     <description>Schema-independent Master-Detail DataGridView control for WinForms with inline
             filtering (default hidden), 3D/inset detail cards, and designer support.</description>
     <tags>winforms datagridview master-detail vbnet nuget nvnprass</tags>
-    <repository type="git" url="https://github.com/NvnPrass/NvnPrass.WinForms.MasterDetailGrid" />
+    <repository type="git" url="https://github.com/NvnPrass/NvnPrass.WinForms.MasterDetailGrid" commit="acd8c08207b6532f7ac7e52d53fdf69591e35ed0" />
     <dependencies>
       <group targetFramework=".NETFramework4.8" />
       <group targetFramework="net8.0-windows7.0" />

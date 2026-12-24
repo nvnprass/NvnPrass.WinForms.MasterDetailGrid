@@ -18,7 +18,7 @@ Imports System.Reflection
     "           filtering (default hidden), 3D/inset detail cards, and designer suppo"& _ 
     "rt."),  _
  Assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0"),  _
- Assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0"),  _
+ Assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+acd8c08207b6532f7ac7e52d53fdf69591e35ed0"),  _
  Assembly: System.Reflection.AssemblyProductAttribute("NvnPrass.WinForms.MasterDetailGrid"),  _
  Assembly: System.Reflection.AssemblyTitleAttribute("NvnPrass.WinForms.MasterDetailGrid"),  _
  Assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0"),  _

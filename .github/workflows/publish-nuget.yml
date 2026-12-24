@@ -26,22 +26,20 @@ jobs:
             9.0.x
 
       - name: Restore
-        env:
-          TargetFrameworks: net8.0-windows;net9.0-windows
         run: dotnet restore src/NvnPrass.MasterDetailGrid/NvnPrass.MasterDetailGrid.vbproj
 
-      - name: Pack net8.0-windows
-        run: dotnet pack src/NvnPrass.MasterDetailGrid/NvnPrass.MasterDetailGrid.vbproj -c Release --no-restore -p:TargetFramework=net8.0-windows -p:PackageOutputPath=$PWD/artifacts -o ./artifacts
-
-      - name: Pack net9.0-windows
-        run: dotnet pack src/NvnPrass.MasterDetailGrid/NvnPrass.MasterDetailGrid.vbproj -c Release --no-restore -p:TargetFramework=net9.0-windows -p:PackageOutputPath=$PWD/artifacts -o ./artifacts
-
-      - name: Verify artifacts
+      - name: Pack
         run: |
-          Get-ChildItem -Path ./artifacts -Recurse -Force -ErrorAction SilentlyContinue
-          if (-not (Test-Path ./artifacts/*.nupkg)) {
-            Write-Error "Tidak ada file .nupkg di ./artifacts"
-            exit 1
+          $outDir = Join-Path $PWD "artifacts"
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+          dotnet pack src/NvnPrass.MasterDetailGrid/NvnPrass.MasterDetailGrid.vbproj -c Release --no-restore -o $outDir
+
+      - name: Find produced packages
+        run: |
+          Get-ChildItem -Path . -Filter *.nupkg -Recurse | Select-Object FullName, Length
+          $pkgs = Get-ChildItem -Path ./artifacts -Filter *.nupkg -ErrorAction SilentlyContinue
+          if (-not $pkgs) {
+            throw "Tidak ada .nupkg di ./artifacts. Cek log Pack di atas atau <IsPackable> di .vbproj."
           }
 
       - name: NuGet Login (Trusted Publishing)

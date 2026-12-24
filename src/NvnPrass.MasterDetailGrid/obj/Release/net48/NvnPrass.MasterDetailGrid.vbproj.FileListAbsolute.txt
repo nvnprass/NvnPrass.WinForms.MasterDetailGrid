@@ -7,3 +7,4 @@ D:\Lib-Github\NvnPrass.WinForms.MasterDetailGrid\src\NvnPrass.MasterDetailGrid\o
 D:\Lib-Github\NvnPrass.WinForms.MasterDetailGrid\src\NvnPrass.MasterDetailGrid\obj\Release\net48\NvnPrass.MasterDetailGrid.vbproj.CoreCompileInputs.cache
 D:\Lib-Github\NvnPrass.WinForms.MasterDetailGrid\src\NvnPrass.MasterDetailGrid\obj\Release\net48\NvnPrass.WinForms.MasterDetailGrid.dll
 D:\Lib-Github\NvnPrass.WinForms.MasterDetailGrid\src\NvnPrass.MasterDetailGrid\obj\Release\net48\NvnPrass.WinForms.MasterDetailGrid.pdb
+D:\Lib-Github\NvnPrass.WinForms.MasterDetailGrid\src\NvnPrass.MasterDetailGrid\obj\Release\net48\NvnPrass.MasterDetailGrid.sourcelink.json
