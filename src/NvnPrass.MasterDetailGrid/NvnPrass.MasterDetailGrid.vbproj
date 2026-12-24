@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFrameworks>net48;net8.0-windows;net9.0-windows</TargetFrameworks>
+        <UseWindowsForms>true</UseWindowsForms>
+        <RootNamespace>NvnPrass.WinForms.MasterDetailGrid</RootNamespace>
+        <AssemblyName>NvnPrass.WinForms.MasterDetailGrid</AssemblyName>
+        <OptionStrict>On</OptionStrict>
+        <OptionExplicit>On</OptionExplicit>
+        <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+
+        <PackageId>NvnPrass.WinForms.MasterDetailGrid</PackageId>
+        <Version>1.0.0</Version>
+        <Authors>Novan Prastyo</Authors>
+        <Company>NvnPrass</Company>
+        <Description>Schema-independent Master-Detail DataGridView control for WinForms with inline
+            filtering (default hidden), 3D/inset detail cards, and designer support.</Description>
+        <PackageTags>winforms;datagridview;master-detail;vbnet;nuget;nvnprass</PackageTags>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <RepositoryUrl>https://github.com/NvnPrass/NvnPrass.WinForms.MasterDetailGrid</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
+        <IncludeSymbols>true</IncludeSymbols>
+        <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+        <NoWarn>$(NoWarn);WFO1000</NoWarn>
+    </PropertyGroup>
+
+
+    <!-- Reference GAC/Framework WinForms untuk net48 -->
+    <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+        <Reference Include="System" />
+        <Reference Include="System.Data" />
+        <Reference Include="System.Drawing" />
+        <Reference Include="System.Windows.Forms" />
+    </ItemGroup>
+
+    <!-- Global VB imports agar tipe WinForms & Drawing selalu terbaca -->
+    <ItemGroup>
+        <Import Include="System" />
+        <Import Include="System.Data" />
+        <Import Include="System.Drawing" />
+        <Import Include="System.Drawing.Drawing2D" />
+        <Import Include="System.Windows.Forms" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    </ItemGroup>
+
+</Project>

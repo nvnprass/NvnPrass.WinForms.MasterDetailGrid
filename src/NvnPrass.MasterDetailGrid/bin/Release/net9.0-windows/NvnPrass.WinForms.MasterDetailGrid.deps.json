@@ -1,0 +1,23 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v9.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v9.0": {
+      "NvnPrass.WinForms.MasterDetailGrid/1.0.0": {
+        "runtime": {
+          "NvnPrass.WinForms.MasterDetailGrid.dll": {}
+        }
+      }
+    }
+  },
+  "libraries": {
+    "NvnPrass.WinForms.MasterDetailGrid/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

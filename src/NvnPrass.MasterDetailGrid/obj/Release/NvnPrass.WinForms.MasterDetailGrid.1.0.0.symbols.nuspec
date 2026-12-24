@@ -1,0 +1,40 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2012/06/nuspec.xsd">
+  <metadata>
+    <id>NvnPrass.WinForms.MasterDetailGrid</id>
+    <version>1.0.0</version>
+    <authors>Novan Prastyo</authors>
+    <license type="expression">MIT</license>
+    <licenseUrl>https://licenses.nuget.org/MIT</licenseUrl>
+    <readme>README.md</readme>
+    <description>Schema-independent Master-Detail DataGridView control for WinForms with inline
+            filtering (default hidden), 3D/inset detail cards, and designer support.</description>
+    <tags>winforms datagridview master-detail vbnet nuget nvnprass</tags>
+    <repository type="git" url="https://github.com/NvnPrass/NvnPrass.WinForms.MasterDetailGrid" />
+    <dependencies>
+      <group targetFramework=".NETFramework4.8" />
+      <group targetFramework="net8.0-windows7.0" />
+      <group targetFramework="net9.0-windows7.0" />
+    </dependencies>
+    <frameworkReferences>
+      <group targetFramework="net8.0-windows7.0">
+        <frameworkReference name="Microsoft.WindowsDesktop.App.WindowsForms" />
+      </group>
+      <group targetFramework="net9.0-windows7.0">
+        <frameworkReference name="Microsoft.WindowsDesktop.App.WindowsForms" />
+      </group>
+      <group targetFramework=".NETFramework4.8" />
+    </frameworkReferences>
+    <frameworkAssemblies>
+      <frameworkAssembly assemblyName="System.Data" targetFramework=".NETFramework4.8" />
+      <frameworkAssembly assemblyName="System" targetFramework=".NETFramework4.8" />
+      <frameworkAssembly assemblyName="System.Drawing" targetFramework=".NETFramework4.8" />
+      <frameworkAssembly assemblyName="System.Windows.Forms" targetFramework=".NETFramework4.8" />
+    </frameworkAssemblies>
+  </metadata>
+  <files>
+    <file src="D:\Lib-Github\NvnPrass.WinForms.MasterDetailGrid\src\NvnPrass.MasterDetailGrid\bin\Release\net48\NvnPrass.WinForms.MasterDetailGrid.pdb" target="lib\net48\NvnPrass.WinForms.MasterDetailGrid.pdb" />
+    <file src="D:\Lib-Github\NvnPrass.WinForms.MasterDetailGrid\src\NvnPrass.MasterDetailGrid\bin\Release\net8.0-windows\NvnPrass.WinForms.MasterDetailGrid.pdb" target="lib\net8.0-windows7.0\NvnPrass.WinForms.MasterDetailGrid.pdb" />
+    <file src="D:\Lib-Github\NvnPrass.WinForms.MasterDetailGrid\src\NvnPrass.MasterDetailGrid\bin\Release\net9.0-windows\NvnPrass.WinForms.MasterDetailGrid.pdb" target="lib\net9.0-windows7.0\NvnPrass.WinForms.MasterDetailGrid.pdb" />
+  </files>
+</package>

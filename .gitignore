@@ -1,0 +1,4 @@
+artifacts/
+resolved.csproj
+build.binlog
+*.bak*

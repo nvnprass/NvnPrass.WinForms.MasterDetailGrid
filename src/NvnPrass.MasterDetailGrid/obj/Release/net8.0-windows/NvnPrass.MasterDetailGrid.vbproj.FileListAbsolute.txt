@@ -1,0 +1,11 @@
+D:\Lib-Github\NvnPrass.WinForms.MasterDetailGrid\src\NvnPrass.MasterDetailGrid\obj\Release\net8.0-windows\NvnPrass.MasterDetailGrid.GeneratedMSBuildEditorConfig.editorconfig
+D:\Lib-Github\NvnPrass.WinForms.MasterDetailGrid\src\NvnPrass.MasterDetailGrid\obj\Release\net8.0-windows\NvnPrass.MasterDetailGrid.AssemblyInfoInputs.cache
+D:\Lib-Github\NvnPrass.WinForms.MasterDetailGrid\src\NvnPrass.MasterDetailGrid\obj\Release\net8.0-windows\NvnPrass.MasterDetailGrid.AssemblyInfo.vb
+D:\Lib-Github\NvnPrass.WinForms.MasterDetailGrid\src\NvnPrass.MasterDetailGrid\obj\Release\net8.0-windows\NvnPrass.MasterDetailGrid.vbproj.CoreCompileInputs.cache
+D:\Lib-Github\NvnPrass.WinForms.MasterDetailGrid\src\NvnPrass.MasterDetailGrid\bin\Release\net8.0-windows\NvnPrass.WinForms.MasterDetailGrid.deps.json
+D:\Lib-Github\NvnPrass.WinForms.MasterDetailGrid\src\NvnPrass.MasterDetailGrid\bin\Release\net8.0-windows\NvnPrass.WinForms.MasterDetailGrid.dll
+D:\Lib-Github\NvnPrass.WinForms.MasterDetailGrid\src\NvnPrass.MasterDetailGrid\bin\Release\net8.0-windows\NvnPrass.WinForms.MasterDetailGrid.pdb
+D:\Lib-Github\NvnPrass.WinForms.MasterDetailGrid\src\NvnPrass.MasterDetailGrid\obj\Release\net8.0-windows\NvnPrass.WinForms.MasterDetailGrid.dll
+D:\Lib-Github\NvnPrass.WinForms.MasterDetailGrid\src\NvnPrass.MasterDetailGrid\obj\Release\net8.0-windows\refint\NvnPrass.WinForms.MasterDetailGrid.dll
+D:\Lib-Github\NvnPrass.WinForms.MasterDetailGrid\src\NvnPrass.MasterDetailGrid\obj\Release\net8.0-windows\NvnPrass.WinForms.MasterDetailGrid.pdb
+D:\Lib-Github\NvnPrass.WinForms.MasterDetailGrid\src\NvnPrass.MasterDetailGrid\obj\Release\net8.0-windows\ref\NvnPrass.WinForms.MasterDetailGrid.dll
