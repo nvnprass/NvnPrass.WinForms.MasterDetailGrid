@@ -592,6 +592,8 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
             lblFilterSummary.Top = 6
             lblFilterSummary.Height = 24
 
+            Dim rightLimit = lblFilterSummary.Left - 8
+
             For Each col As DataGridViewColumn In dgvMain.Columns
                 If Not col.Visible OrElse col.Name = "colToggle" Then Continue For
                 If Not filterBoxes.ContainsKey(col.Name) Then Continue For
@@ -599,16 +601,15 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
                 Dim colRect = dgvMain.GetColumnDisplayRectangle(col.Index, cutOverflow:=False)
                 Dim tb = filterBoxes(col.Name)
 
-                Dim leftPos = Math.Max(4, colRect.Left + 2)
-                Dim rightLimit = lblFilterSummary.Left - 4
+                Dim leftPos = colRect.Left + 4
                 Dim availableW = rightLimit - leftPos
 
-                If colRect.Width > 8 AndAlso availableW >= 20 Then
+                If colRect.Width > 16 AndAlso availableW >= 40 Then
                     tb.Visible = True
                     tb.Left = leftPos
                     tb.Top = 6
                     tb.Height = 24
-                    tb.Width = Math.Min(colRect.Width - 4, availableW)
+                    tb.Width = Math.Min(colRect.Width - 8, availableW)
                 Else
                     tb.Visible = False
                 End If
@@ -1451,18 +1452,43 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
 
             Dim leftOffset = cardRect.Left + 12
             Dim usableWidth = Math.Max(120, cardRect.Width - 24)
-            Dim colWidth = usableWidth \ colCount
+
+            Dim widths(colCount - 1) As Integer
+            Dim matchedAny = False
+            Dim totalMatched = 0
+
+            For i As Integer = 0 To colCount - 1
+                Dim colName = dtDetail.Columns(i).ColumnName
+                If dgvMain.Columns.Contains(colName) Then
+                    widths(i) = Math.Max(60, dgvMain.Columns(colName).Width)
+                    totalMatched += widths(i)
+                    matchedAny = True
+                End If
+            Next
+
+            If matchedAny AndAlso totalMatched > 0 Then
+                Dim scale = CDbl(usableWidth) / CDbl(totalMatched)
+                For i As Integer = 0 To colCount - 1
+                    widths(i) = If(widths(i) > 0, Math.Max(50, CInt(Math.Floor(widths(i) * scale))), usableWidth \ colCount)
+                Next
+            Else
+                Dim equalW = usableWidth \ colCount
+                For i As Integer = 0 To colCount - 1
+                    widths(i) = equalW
+                Next
+            End If
 
             Dim f = If(isHeader, fontDetailHeader, fontDetailRow)
             Using textBrush As New SolidBrush(If(isHeader, _detailHeaderForeColor, Color.FromArgb(51, 65, 85)))
                 Using dividerPen As New Pen(Color.FromArgb(226, 232, 240))
+                    Dim curLeft = leftOffset
                     For i As Integer = 0 To colCount - 1
                         Dim col = dtDetail.Columns(i)
                         Dim isNumeric = CurrencyColumns.Contains(col.ColumnName) OrElse IntegerColumns.Contains(col.ColumnName)
-                        Dim colLeft = leftOffset + (i * colWidth)
+                        Dim w = widths(i)
 
                         If i > 0 Then
-                            g.DrawLine(dividerPen, colLeft - 5, cardRect.Top + 5, colLeft - 5, cardRect.Bottom - 5)
+                            g.DrawLine(dividerPen, curLeft - 5, cardRect.Top + 5, curLeft - 5, cardRect.Bottom - 5)
                         End If
 
                         Dim sf As New StringFormat()
@@ -1470,12 +1496,14 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
                             sf.LineAlignment = StringAlignment.Center
                             sf.Alignment = If(isNumeric, StringAlignment.Far, StringAlignment.Near)
                             sf.Trimming = StringTrimming.EllipsisCharacter
-                            Dim cellRect As New Rectangle(colLeft, cardRect.Top, colWidth - 10, cardRect.Height)
+                            Dim cellRect As New Rectangle(curLeft, cardRect.Top, Math.Max(20, w - 10), cardRect.Height)
                             Dim txt = If(isHeader, col.ColumnName, FormatValue(col.ColumnName, dRow(col)))
                             g.DrawString(txt, f, textBrush, cellRect, sf)
                         Finally
                             sf.Dispose()
                         End Try
+
+                        curLeft += w
                     Next
                 End Using
             End Using
