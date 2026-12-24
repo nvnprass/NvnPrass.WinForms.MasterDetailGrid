@@ -12,6 +12,9 @@ permissions:
 jobs:
   pack-and-push:
     runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
     steps:
       - uses: actions/checkout@v4
 
@@ -23,11 +26,14 @@ jobs:
             9.0.x
 
       - name: Restore
+        env:
+          TargetFrameworks: net8.0-windows;net9.0-windows
         run: dotnet restore src/NvnPrass.MasterDetailGrid/NvnPrass.MasterDetailGrid.vbproj
 
       - name: Pack
-        shell: bash
-        run: dotnet pack src/NvnPrass.MasterDetailGrid/NvnPrass.MasterDetailGrid.vbproj -c Release --no-restore -p:TargetFrameworks='net8.0-windows;net9.0-windows' -o ./artifacts
+        env:
+          TargetFrameworks: net8.0-windows;net9.0-windows
+        run: dotnet pack src/NvnPrass.MasterDetailGrid/NvnPrass.MasterDetailGrid.vbproj -c Release --no-restore -o ./artifacts
 
       - name: NuGet Login (Trusted Publishing)
         uses: NuGet/login@v1
