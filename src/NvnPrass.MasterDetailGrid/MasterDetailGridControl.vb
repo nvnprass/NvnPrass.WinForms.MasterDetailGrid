@@ -1546,4 +1546,3 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
         End Sub
     End Class
 End Namespace
-```[cite: 4]
