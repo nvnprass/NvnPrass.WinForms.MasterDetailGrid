@@ -10,7 +10,7 @@
         <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
 
         <PackageId>NvnPrass.WinForms.MasterDetailGrid</PackageId>
-        <Version>1.1.0</Version>
+        <Version>1.0.1</Version>
         <Authors>Novan Prastyo</Authors>
         <Company>NvnPrass</Company>
         <Description>Schema-independent Master-Detail DataGridView control for WinForms with inline
