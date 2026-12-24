@@ -30,17 +30,11 @@ jobs:
 
       - name: Pack
         run: |
-          $outDir = Join-Path $PWD "artifacts"
+          $outDir = Join-Path (Get-Location) "artifacts"
           New-Item -ItemType Directory -Force -Path $outDir | Out-Null
           dotnet pack src/NvnPrass.MasterDetailGrid/NvnPrass.MasterDetailGrid.vbproj -c Release --no-restore -o $outDir
-
-      - name: Find produced packages
-        run: |
+          Write-Host "=== Cari semua .nupkg di workspace ==="
           Get-ChildItem -Path . -Filter *.nupkg -Recurse | Select-Object FullName, Length
-          $pkgs = Get-ChildItem -Path ./artifacts -Filter *.nupkg -ErrorAction SilentlyContinue
-          if (-not $pkgs) {
-            throw "Tidak ada .nupkg di ./artifacts. Cek log Pack di atas atau <IsPackable> di .vbproj."
-          }
 
       - name: NuGet Login (Trusted Publishing)
         uses: NuGet/login@v1
@@ -48,4 +42,9 @@ jobs:
           user: nvnprass
 
       - name: Push to NuGet.org
-        run: dotnet nuget push ./artifacts/*.nupkg --source https://api.nuget.org/v3/index.json --skip-duplicate
+        run: |
+          $pkgs = Get-ChildItem -Path ./artifacts -Filter *.nupkg -ErrorAction SilentlyContinue
+          if (-not $pkgs) {
+            throw "Folder ./artifacts kosong. Jangan panggil dotnet nuget push sebelum Pack benar-benar menghasilkan .nupkg."
+          }
+          dotnet nuget push ./artifacts/*.nupkg --source https://api.nuget.org/v3/index.json --skip-duplicate
