@@ -6,7 +6,6 @@ on:
     types: [published]
 
 permissions:
-  id-token: write
   contents: read
 
 jobs:
@@ -36,11 +35,6 @@ jobs:
           Write-Host "=== Semua .nupkg di workspace ==="
           Get-ChildItem -Path . -Filter *.nupkg -Recurse | Select-Object FullName, Length
 
-      - name: NuGet Login (Trusted Publishing)
-        uses: NuGet/login@v1
-        with:
-          user: nvnprass
-
       - name: Push to NuGet.org
         run: |
           $pkgs = Get-ChildItem -Path ./artifacts -Filter *.nupkg -ErrorAction SilentlyContinue
@@ -48,5 +42,7 @@ jobs:
             throw "Tidak ada .nupkg di ./artifacts. Cek hasil Pack di atas."
           }
           foreach ($pkg in $pkgs) {
-            dotnet nuget push $pkg.FullName --source https://api.nuget.org/v3/index.json --skip-duplicate
+            dotnet nuget push $pkg.FullName --source https://api.nuget.org/v3/index.json --api-key $env:NUGET_API_KEY --skip-duplicate
           }
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
