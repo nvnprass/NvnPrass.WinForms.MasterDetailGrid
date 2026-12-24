@@ -30,10 +30,19 @@ jobs:
           TargetFrameworks: net8.0-windows;net9.0-windows
         run: dotnet restore src/NvnPrass.MasterDetailGrid/NvnPrass.MasterDetailGrid.vbproj
 
-      - name: Pack
-        env:
-          TargetFrameworks: net8.0-windows;net9.0-windows
-        run: dotnet pack src/NvnPrass.MasterDetailGrid/NvnPrass.MasterDetailGrid.vbproj -c Release --no-restore -o ./artifacts
+      - name: Pack net8.0-windows
+        run: dotnet pack src/NvnPrass.MasterDetailGrid/NvnPrass.MasterDetailGrid.vbproj -c Release --no-restore -p:TargetFramework=net8.0-windows -p:PackageOutputPath=$PWD/artifacts -o ./artifacts
+
+      - name: Pack net9.0-windows
+        run: dotnet pack src/NvnPrass.MasterDetailGrid/NvnPrass.MasterDetailGrid.vbproj -c Release --no-restore -p:TargetFramework=net9.0-windows -p:PackageOutputPath=$PWD/artifacts -o ./artifacts
+
+      - name: Verify artifacts
+        run: |
+          Get-ChildItem -Path ./artifacts -Recurse -Force -ErrorAction SilentlyContinue
+          if (-not (Test-Path ./artifacts/*.nupkg)) {
+            Write-Error "Tidak ada file .nupkg di ./artifacts"
+            exit 1
+          }
 
       - name: NuGet Login (Trusted Publishing)
         uses: NuGet/login@v1
