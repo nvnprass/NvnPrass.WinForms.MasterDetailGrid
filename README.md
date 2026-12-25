@@ -1,3 +1,6 @@
+
+<img width="1280" height="652" alt="Form1 2026-12-26 00-40-23 (1)" src="https://github.com/user-attachments/assets/d1fb460c-0cc1-4f93-915f-8828a8bb142d" />
+
 # NvnPrass.WinForms.MasterDetailGrid
 
 > Reusable, schema-independent collapsible master-detail `DataGridView` control for WinForms (.NET / VB.NET) with inline per-column filtering, card-style detail rendering, sorting, and clipboard helpers.
