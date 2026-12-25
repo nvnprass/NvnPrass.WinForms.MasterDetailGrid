@@ -1330,9 +1330,9 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
             End If
 
             Dim rowRect As New Rectangle(
-                dgvMain.RowHeadersWidth,
+                0,
                 e.RowBounds.Top,
-                Math.Max(0, dgvMain.ClientSize.Width - dgvMain.RowHeadersWidth),
+                Math.Max(0, dgvMain.ClientSize.Width),
                 e.RowBounds.Height
             )
             If rowRect.Width <= 0 OrElse rowRect.Height <= 0 Then
@@ -1456,59 +1456,73 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
             Dim usableWidth = Math.Max(120, cardRect.Width - 24)
 
             Dim widths(colCount - 1) As Integer
-            Dim matchedAny = False
-            Dim totalMatched = 0
+            Dim weights(colCount - 1) As Double
+            Dim totalWeight = 0.0
 
             For i As Integer = 0 To colCount - 1
                 Dim colName = dtDetail.Columns(i).ColumnName
-                If dgvMain.Columns.Contains(colName) Then
-                    widths(i) = Math.Max(60, dgvMain.Columns(colName).Width)
-                    totalMatched += widths(i)
-                    matchedAny = True
+                Dim w = 1.0
+                If String.Equals(colName, DetailKeyColumn, StringComparison.OrdinalIgnoreCase) Then
+                    w = 1.35
+                ElseIf colName.IndexOf("Nama", StringComparison.OrdinalIgnoreCase) >= 0 OrElse colName.IndexOf("Deskripsi", StringComparison.OrdinalIgnoreCase) >= 0 Then
+                    w = 1.9
+                ElseIf CurrencyColumns.Contains(colName) Then
+                    w = 1.25
+                ElseIf IntegerColumns.Contains(colName) Then
+                    w = 0.75
+                Else
+                    w = 0.85
+                End If
+                weights(i) = w
+                totalWeight += w
+            Next
+
+            Dim running = 0
+            For i As Integer = 0 To colCount - 1
+                If i = colCount - 1 Then
+                    widths(i) = Math.Max(48, usableWidth - running)
+                Else
+                    widths(i) = Math.Max(48, CInt(Math.Floor(usableWidth * (weights(i) / totalWeight))))
+                    running += widths(i)
                 End If
             Next
 
-            If matchedAny AndAlso totalMatched > 0 Then
-                Dim scale = CDbl(usableWidth) / CDbl(totalMatched)
-                For i As Integer = 0 To colCount - 1
-                    widths(i) = If(widths(i) > 0, Math.Max(50, CInt(Math.Floor(widths(i) * scale))), usableWidth \ colCount)
-                Next
-            Else
-                Dim equalW = usableWidth \ colCount
-                For i As Integer = 0 To colCount - 1
-                    widths(i) = equalW
-                Next
-            End If
+            Dim prevClip = g.ClipBounds
+            g.SetClip(cardRect)
 
             Dim f = If(isHeader, fontDetailHeader, fontDetailRow)
-            Using textBrush As New SolidBrush(If(isHeader, _detailHeaderForeColor, Color.FromArgb(51, 65, 85)))
-                Using dividerPen As New Pen(Color.FromArgb(226, 232, 240))
-                    Dim curLeft = leftOffset
-                    For i As Integer = 0 To colCount - 1
-                        Dim col = dtDetail.Columns(i)
-                        Dim isNumeric = CurrencyColumns.Contains(col.ColumnName) OrElse IntegerColumns.Contains(col.ColumnName)
-                        Dim w = widths(i)
+            Try
+                Using textBrush As New SolidBrush(If(isHeader, _detailHeaderForeColor, Color.FromArgb(51, 65, 85)))
+                    Using dividerPen As New Pen(Color.FromArgb(226, 232, 240))
+                        Dim curLeft = leftOffset
+                        For i As Integer = 0 To colCount - 1
+                            Dim col = dtDetail.Columns(i)
+                            Dim isNumeric = CurrencyColumns.Contains(col.ColumnName) OrElse IntegerColumns.Contains(col.ColumnName)
+                            Dim w = widths(i)
 
-                        If i > 0 Then
-                            g.DrawLine(dividerPen, curLeft - 5, cardRect.Top + 5, curLeft - 5, cardRect.Bottom - 5)
-                        End If
+                            If i > 0 Then
+                                g.DrawLine(dividerPen, curLeft - 5, cardRect.Top + 5, curLeft - 5, cardRect.Bottom - 5)
+                            End If
 
-                        Dim sf As New StringFormat()
-                        Try
-                            sf.LineAlignment = StringAlignment.Center
-                            sf.Alignment = If(isNumeric, StringAlignment.Far, StringAlignment.Near)
-                            sf.Trimming = StringTrimming.EllipsisCharacter
-                            Dim cellRect As New Rectangle(curLeft, cardRect.Top, Math.Max(20, w - 10), cardRect.Height)
-                            Dim txt = If(isHeader, col.ColumnName, FormatValue(col.ColumnName, dRow(col)))
-                            g.DrawString(txt, f, textBrush, cellRect, sf)
-                        Finally
-                            sf.Dispose()
-                        End Try
+                            Dim sf As New StringFormat()
+                            Try
+                                sf.LineAlignment = StringAlignment.Center
+                                sf.Alignment = If(isNumeric, StringAlignment.Far, StringAlignment.Near)
+                                sf.Trimming = StringTrimming.EllipsisCharacter
+                                Dim cellRect As New Rectangle(curLeft, cardRect.Top, Math.Max(20, w - 10), cardRect.Height)
+                                Dim txt = If(isHeader, col.ColumnName, If(dRow Is Nothing, "", FormatValue(col.ColumnName, dRow(col))))
+                                g.DrawString(txt, f, textBrush, cellRect, sf)
+                            Finally
+                                sf.Dispose()
+                            End Try
 
-                        curLeft += w
-                    Next
+                            curLeft += w
+                        Next
+                    End Using
                 End Using
-            End Using
+            Finally
+                g.SetClip(prevClip)
+            End Try
         End Sub
 
         Private Sub dgvMain_PaintOverlay(sender As Object, e As PaintEventArgs)
