@@ -186,7 +186,7 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
 
             pnlFilterHost = New Panel With {
                 .Dock = DockStyle.Top,
-                .Height = 42,
+                .Height = 46,
                 .Visible = False,
                 .BackColor = colorCanvas
             }
@@ -197,7 +197,7 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
                 .AutoSize = False,
                 .Width = 76,
                 .Height = 24,
-                .Top = 8,
+                .Top = 10,
                 .TextAlign = ContentAlignment.MiddleCenter,
                 .Font = fontSummary,
                 .ForeColor = Color.FromArgb(67, 56, 202),
@@ -209,7 +209,7 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
                 .Text = "",
                 .Width = 28,
                 .Height = 24,
-                .Top = 8,
+                .Top = 10,
                 .FlatStyle = FlatStyle.Flat,
                 .BackColor = Color.White,
                 .Cursor = Cursors.Hand,
@@ -584,12 +584,14 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
         Private Sub SyncFilterPositions()
             If dgvMain Is Nothing OrElse dgvMain.Columns.Count = 0 OrElse pnlFilterHost Is Nothing OrElse Not isFilterVisible Then Exit Sub
 
+            Dim verticalCenterTop = Math.Max(6, (pnlFilterHost.ClientSize.Height - 24) \ 2)
+
             btnClearFilter.Left = Math.Max(4, pnlFilterHost.ClientSize.Width - btnClearFilter.Width - 8)
-            btnClearFilter.Top = 8
+            btnClearFilter.Top = verticalCenterTop
             btnClearFilter.Height = 24
 
             lblFilterSummary.Left = Math.Max(4, btnClearFilter.Left - lblFilterSummary.Width - 6)
-            lblFilterSummary.Top = 8
+            lblFilterSummary.Top = verticalCenterTop
             lblFilterSummary.Height = 24
 
             Dim rightLimit = lblFilterSummary.Left - 8
@@ -607,7 +609,7 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
                 If colRect.Width > 16 AndAlso availableW >= 40 Then
                     tb.Visible = True
                     tb.Left = leftPos
-                    tb.Top = 8
+                    tb.Top = verticalCenterTop
                     tb.Height = 24
                     tb.Width = Math.Min(colRect.Width - 8, availableW)
                 Else
