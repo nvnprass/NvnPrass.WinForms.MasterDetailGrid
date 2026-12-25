@@ -5,72 +5,54 @@
 
 > Reusable, schema-independent collapsible master-detail `DataGridView` control for WinForms (.NET / VB.NET) with inline per-column filtering, card-style detail rendering, sorting, and clipboard helpers.
 
-[Bahasa Indonesia](#dokumentasi-bahasa-indonesia) · [English](#english-documentation)
+[Bahasa Indonesia](#bahasa-indonesia) · [English](#english)
 
 ---
 
-## Dokumentasi Bahasa Indonesia
+## Bahasa Indonesia
 
-### Pendahuluan
+### Tentang Kontrol Ini
+`NvnPrass.WinForms.MasterDetailGrid` adalah kontrol `UserControl` WinForms untuk menampilkan data **Header–Detail** dalam satu `DataGridView`. Cocok untuk aplikasi desktop berbasis transaksi (misalnya faktur, PO, atau penjualan) tanpa harus menumpuk banyak grid di satu form.
 
-`NvnPrass.WinForms.MasterDetailGrid` adalah kontrol `UserControl` WinForms untuk menampilkan data bertingkat (**Master–Detail**) di dalam satu `DataGridView` tanpa perlu menumpuk kontrol anak secara manual. Kontrol ini dirancang ringan, mudah dipakai ulang antar-form, dan mendukung format angka, mata uang, serta tanggal dengan kultur Indonesia (`id-ID`).
-
-Alih-alih menggunakan properti `DataSource` standar, binding data dilakukan melalui metode `SetData(headerTable, detailTable)` dengan relasi berbasis kunci (`HeaderKeyColumn` dan `DetailKeyColumn`) serta _lookup_ `Dictionary` internal.
+Data tidak di-bind lewat `DataSource` bawaan, melainkan melalui method `SetData(headerTable, detailTable)` yang menghubungkan kedua `DataTable` berdasarkan kolom kunci (`HeaderKeyColumn` dan `DetailKeyColumn`).
 
 ### Fitur Utama
-
-- **Expand / Collapse di tempat:** Klik tombol `+`/`-` pada kolom pertama, tekan `Space`/`Enter`, atau gunakan menu klik kanan baris.
-- **Kartu detail terintegrasi:** Menampilkan header rincian, baris item dengan lebar proporsional mengikuti kolom utama, serta footer jumlah baris dan _badge_ total.
-- **Filter inline per kolom:** Dapat ditampilkan atau disembunyikan lewat menu klik kanan header, mendukung pencarian opsional hingga ke data detail, tombol reset cepat, dan ringkasan jumlah baris (`visible / total`).
-- **Sorting terprogram:** Klik header kolom utama untuk mengurutkan naik/turun beserta indikator arah sort.
-- **Aksi cepat clipboard:** Salin nilai sel atau seluruh baris (Header maupun Detail) dalam format _tab-delimited_.
-
-### Persyaratan
-
-- Windows Forms (`.NET` / `VB.NET` dengan `Option Strict On`).
-- SQL Server (opsional, untuk skenario database seperti pada contoh implementasi).
+* **Expand / Collapse di tempat:** Klik tombol `+`/`-` di kolom paling kiri, tekan `Space`/`Enter`, atau lewat klik kanan pada baris.
+* **Tampilan Detail Model Kartu:** Menampilkan header kolom detail, daftar item, serta footer jumlah baris lengkap dengan badge total.
+* **Filter per Kolom (Inline):** Bisa dimunculkan atau disembunyikan lewat klik kanan pada header kolom. Mendukung pencarian hingga ke data detail, tombol reset cepat, dan indikator jumlah data (`visible / total`).
+* **Sorting Kolom:** Klik header kolom utama untuk mengurutkan data naik/turun (ASC/DESC).
+* **Format Otomatis (`id-ID`):** Format otomatis untuk kolom tanggal (`dd/MM/yyyy`), nominal/mata uang (`N0`), dan angka bulat (`Qty`).
+* **Menu Klik Kanan (Clipboard):** Salin nilai satu sel atau satu baris penuh (Header maupun Detail) dalam format tab-delimited.
 
 ### Instalasi
-
-Pasang paket NuGet melalui **Manage NuGet Packages** di Visual Studio atau melalui .NET CLI:
+Install paket lewat NuGet Package Manager di Visual Studio atau jalankan di terminal:
 
 ```powershell
 dotnet add package NvnPrass.WinForms.MasterDetailGrid
 ```
 
----
+### Cara Penggunaan (Step-by-Step)
 
-### Panduan Penggunaan Step-by-Step
+1. **Tambahkan kontrol ke Form**  
+   Drag `MasterDetailGridControl` ke form (atau buat lewat kode), misalnya dengan nama `MasterDetailGridControl1`.
+2. **Siapkan `DataTable` Header dan Detail**  
+   Pastikan kedua tabel punya kolom relasi dengan nilai yang sama (default: `Transaksi_No`).
+3. **Atur properti kunci & tampilan**  
+   Sesuaikan `HeaderKeyColumn`, `DetailKeyColumn`, serta daftar kolom tanggal/nominal jika nama kolom di database berbeda.
+4. **Panggil `SetData`**  
+   Kirimkan `DataTable` Header dan Detail ke kontrol untuk menampilkan data.
 
-#### 1. Tambahkan Kontrol ke Form
-
-Tambahkan `MasterDetailGridControl` ke form (melalui Designer atau kode) dan beri nama misalnya `MasterDetailGridControl1`.
-
-#### 2. Siapkan `DataTable` Header dan Detail
-
-Pastikan kedua `DataTable` memiliki kolom relasi dengan nilai yang cocok (secara default `Transaksi_No`).
-
-#### 3. Atur Properti Kunci & Format (Opsional)
-
-Sesuaikan `HeaderKeyColumn`, `DetailKeyColumn`, serta daftar kolom format (`DateColumns`, `CurrencyColumns`, `IntegerColumns`) jika nama kolom di query/tabel Anda berbeda dari bawaan.
-
-#### 4. Bind Data dengan `SetData`
-
-Panggil `SetData(headerTable, detailTable)` untuk membangun kolom, filter box, dan baris secara otomatis.
-
----
-
-### Contoh Implementasi (SQL Server + VB.NET)
+### Contoh Implementasi (VB.NET + SQL Server)
 
 ```vb
 Option Strict On
 Imports System.Data
-Imports Microsoft.Data.SqlClient
+Imports System.Data.SqlClient
 Imports NvnPrass.WinForms.MasterDetailGrid
 
 Public Class Form1
     Private Const ConnStr As String =
-        "Server=.\SQLEXPRESS;Database=MasterDetailTestDb;Trusted_Connection=True;TrustServerCertificate=True;"
+        "Server=.\SQLEXPRESS;Database=MasterDetailDemo;Trusted_Connection=True;TrustServerCertificate=True;"
 
     Private Sub Form1_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         Dim ds As New DataSet("TransaksiDs")
@@ -114,104 +96,69 @@ Public Class Form1
 End Class
 ```
 
----
+### Referensi Properti
 
-### Referensi Atribut & Properti
-
-#### Properti Data, Perilaku & Tampilan
-
-| Nama                     | Tipe      | Default                       | Kategori            | Penjelasan                                                                                         |
-| :----------------------- | :-------- | :---------------------------- | :------------------ | :------------------------------------------------------------------------------------------------- |
-| `HeaderKeyColumn`        | `String`  | `"Transaksi_No"`              | Data                | Nama kolom kunci utama pada tabel Header. Jika kosong/spasi, otomatis kembali ke `"Transaksi_No"`. |
-| `DetailKeyColumn`        | `String`  | `"Transaksi_No"`              | Data                | Nama kolom relasi kunci pada tabel Detail untuk mencocokkan baris rincian ke Header.               |
-| `ColumnHeaderForeColor`  | `Color`   | Warna tema header             | Appearance - Header | Warna font teks pada header kolom utama.                                                           |
-| `HeaderValueForeColor`   | `Color`   | `Color.FromArgb(30, 41, 59)`  | Appearance - Header | Warna font nilai pada baris header (normal, _alternate_, dan _expanded_).                          |
-| `DetailHeaderForeColor`  | `Color`   | `Color.FromArgb(55, 48, 163)` | Appearance - Detail | Warna font header kolom pada kartu detail.                                                         |
-| `DetailCardBackColor`    | `Color`   | `Color.White`                 | Appearance - Detail | Warna latar belakang kartu detail.                                                                 |
-| `DetailFooterFormat`     | `String`  | `"{0} baris rincian"`         | Appearance - Detail | Format teks footer jumlah baris rincian (placeholder `{0}` diganti jumlah baris).                  |
-| `EmptyDetailText`        | `String`  | `"Tidak ada data rincian."`   | Appearance - Detail | Teks yang tampil pada kartu detail jika baris Header tidak memiliki rincian.                       |
-| `FilterVisibleByDefault` | `Boolean` | `False`                       | Behavior            | Menentukan apakah bar filter langsung tampil (`True`) atau disembunyikan (`False`) saat awal.      |
-
-#### Properti Format Kolom (`HashSet(Of String)`)
-
-Semua koleksi bersifat _case-insensitive_ (`StringComparer.OrdinalIgnoreCase`).
-
-| Nama              | Nilai Default                                                             | Efek Format & Perataan                                                       |
-| :---------------- | :------------------------------------------------------------------------ | :--------------------------------------------------------------------------- |
-| `DateColumns`     | `{"Transaksi_Date"}`                                                      | Format tanggal `dd/MM/yyyy` (`id-ID`), perataan **tengah** (_MiddleCenter_). |
-| `CurrencyColumns` | `{"Amount", "PPN", "Total_Amount", "Harga_Satuan", "Diskon", "Subtotal"}` | Format angka ribuan `N0` (`id-ID`), perataan **kanan** (_MiddleRight_).      |
-| `IntegerColumns`  | `{"Qty"}`                                                                 | Format bilangan bulat `N0` (`id-ID`), perataan **kanan** (_MiddleRight_).    |
-
-#### Metode Utama
-
-| Metode                                                        | Penjelasan                                                                                                      |
-| :------------------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------- |
-| `SetData(headerTable As DataTable, detailTable As DataTable)` | Mengikat data Header dan Detail, membangun ulang kolom, _lookup_ relasi, kotak filter, dan merender baris grid. |
+| Properti | Tipe | Default | Fungsi |
+| :--- | :--- | :--- | :--- |
+| `HeaderKeyColumn` | `String` | `"Transaksi_No"` | Nama kolom kunci utama pada tabel Header. |
+| `DetailKeyColumn` | `String` | `"Transaksi_No"` | Nama kolom relasi pada tabel Detail untuk dicocokkan dengan Header. |
+| `ColumnHeaderForeColor` | `Color` | Warna tema | Warna teks pada header kolom utama. |
+| `HeaderValueForeColor` | `Color` | `Color.FromArgb(30, 41, 59)` | Warna teks pada baris data Header. |
+| `DetailHeaderForeColor` | `Color` | `Color.FromArgb(55, 48, 163)` | Warna teks header kolom pada kartu Detail. |
+| `DetailCardBackColor` | `Color` | `Color.White` | Warna background kartu Detail. |
+| `DetailFooterFormat` | `String` | `"{0} baris rincian"` | Format teks footer jumlah baris pada kartu Detail. |
+| `EmptyDetailText` | `String` | `"Tidak ada data rincian."` | Teks yang tampil jika baris Header tidak punya data Detail. |
+| `FilterVisibleByDefault` | `Boolean` | `False` | Menampilkan bar filter secara otomatis saat form pertama kali dibuka. |
+| `DateColumns` | `HashSet(Of String)` | `{"Transaksi_Date"}` | Daftar nama kolom yang diformat sebagai tanggal (`dd/MM/yyyy`). |
+| `CurrencyColumns` | `HashSet(Of String)` | `{"Amount", "PPN", "Total_Amount", "Harga_Satuan", "Diskon", "Subtotal"}` | Daftar nama kolom yang diformat rata kanan sebagai nominal (`N0`). |
+| `IntegerColumns` | `HashSet(Of String)` | `{"Qty"}` | Daftar nama kolom yang diformat rata kanan sebagai angka bulat (`N0`). |
 
 ---
 
-## English Documentation
+## English
 
-### Introduction
+### Overview
+`NvnPrass.WinForms.MasterDetailGrid` is a WinForms `UserControl` for displaying **Header–Detail** data inside a single `DataGridView`. It is designed for transactional desktop apps (e.g., invoices, purchase orders, sales) without stacking multiple child grids on a form.
 
-`NvnPrass.WinForms.MasterDetailGrid` is a reusable WinForms `UserControl` designed to display hierarchical (**Master–Detail**) records inside a single `DataGridView` without manually stacking child grids. It is lightweight, schema-independent, and comes with built-in Indonesian (`id-ID`) number, currency, and date formatting.
-
-Instead of relying on a standard `DataSource` property, data binding is handled via `SetData(headerTable, detailTable)` using key-based relations (`HeaderKeyColumn` and `DetailKeyColumn`) backed by an internal `Dictionary` lookup.
+Instead of binding via `DataSource`, pass both tables to `SetData(headerTable, detailTable)` and link them with `HeaderKeyColumn` and `DetailKeyColumn`.
 
 ### Key Features
-
-- **In-place Expand / Collapse:** Click the `+`/`-` toggle in the first column, press `Space`/`Enter`, or use the row context menu.
-- **Integrated Detail Cards:** Renders detail headers, item rows proportionally aligned to main columns, and a footer displaying the row count badge.
-- **Inline Per-Column Filtering:** Toggle visibility via the header context menu, with optional searching across detail rows, quick clear button, and a `visible / total` summary counter.
-- **Programmatic Sorting:** Click any header column to sort ascending/descending with directional glyphs.
-- **Clipboard Helpers:** Copy individual cell values or entire rows (Header or Detail) as tab-delimited text.
-
-### Requirements
-
-- Windows Forms (`.NET` / `VB.NET` with `Option Strict On`).
-- SQL Server (optional, used in the example below).
+* **In-place Expand / Collapse:** Click the `+`/`-` button in the first column, press `Space`/`Enter`, or use the row context menu.
+* **Card-style Detail View:** Renders detail column headers, item rows, and a footer bar with an item count badge.
+* **Inline Per-column Filtering:** Toggle visibility via the header context menu. Supports optional search across detail rows, quick clear button, and a `visible / total` summary badge.
+* **Programmatic Sorting:** Click any header column to sort ascending or descending.
+* **Automatic Formatting (`id-ID`):** Built-in formatting for dates (`dd/MM/yyyy`), currency (`N0`), and integer quantities.
+* **Clipboard Context Menu:** Copy a single cell or an entire row (Header or Detail) as tab-delimited text.
 
 ### Installation
-
-Install the package from NuGet via Visual Studio **Manage NuGet Packages** or the .NET CLI:
+Install via Visual Studio **Manage NuGet Packages** or CLI:
 
 ```powershell
 dotnet add package NvnPrass.WinForms.MasterDetailGrid
 ```
 
----
+### Quick Start
 
-### Step-by-Step Usage Guide
+1. **Add the control to your Form**  
+   Drop `MasterDetailGridControl` onto your form (e.g., `MasterDetailGridControl1`).
+2. **Prepare Header and Detail `DataTable`s**  
+   Ensure both tables share a matching key column (default: `Transaksi_No`).
+3. **Configure key & appearance properties**  
+   Set `HeaderKeyColumn`, `DetailKeyColumn`, and formatting column sets if your schema differs.
+4. **Call `SetData`**  
+   Pass both `DataTable`s into `SetData(headerTable, detailTable)`.
 
-#### 1. Add the Control to a Form
-
-Drop `MasterDetailGridControl` onto your WinForms Form (via Designer or code) and name it, for example, `MasterDetailGridControl1`.
-
-#### 2. Prepare Header and Detail `DataTable`s
-
-Ensure both `DataTable` instances share a matching relational key column (defaults to `Transaksi_No`).
-
-#### 3. Configure Key & Formatting Properties (Optional)
-
-Set `HeaderKeyColumn`, `DetailKeyColumn`, and update `DateColumns`, `CurrencyColumns`, or `IntegerColumns` if your schema uses different column names.
-
-#### 4. Bind Data with `SetData`
-
-Call `SetData(headerTable, detailTable)` to automatically generate columns, filter inputs, and master-detail rows.
-
----
-
-### Implementation Example (SQL Server + VB.NET)
+### Example (VB.NET + SQL Server)
 
 ```vb
 Option Strict On
 Imports System.Data
-Imports Microsoft.Data.SqlClient
+Imports System.Data.SqlClient
 Imports NvnPrass.WinForms.MasterDetailGrid
 
 Public Class Form1
     Private Const ConnStr As String =
-        "Server=.\SQLEXPRESS;Database=MasterDetailTestDb;Trusted_Connection=True;TrustServerCertificate=True;"
+        "Server=.\SQLEXPRESS;Database=MasterDetailDemo;Trusted_Connection=True;TrustServerCertificate=True;"
 
     Private Sub Form1_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         Dim ds As New DataSet("TransaksiDs")
@@ -248,48 +195,29 @@ Public Class Form1
             .DetailKeyColumn = "Transaksi_No"
             .FilterVisibleByDefault = False
             .DetailFooterFormat = "{0} detail row(s)"
-            .EmptyDetailText = "No detail records available."
+            .EmptyDetailText = "No detail records found."
             .SetData(ds.Tables("Header"), ds.Tables("Detail"))
         End With
     End Sub
 End Class
 ```
 
----
+### Property Reference
 
-### Properties & Attributes Reference
-
-#### Data, Behavior & Appearance Properties
-
-| Name                     | Type      | Default                       | Category            | Description                                                                                         |
-| :----------------------- | :-------- | :---------------------------- | :------------------ | :-------------------------------------------------------------------------------------------------- |
-| `HeaderKeyColumn`        | `String`  | `"Transaksi_No"`              | Data                | Primary key column name on the Header table. Falls back to `"Transaksi_No"` if empty or whitespace. |
-| `DetailKeyColumn`        | `String`  | `"Transaksi_No"`              | Data                | Foreign/relational key column name on the Detail table used to group child records.                 |
-| `ColumnHeaderForeColor`  | `Color`   | Theme default                 | Appearance - Header | Text color for the main column headers.                                                             |
-| `HeaderValueForeColor`   | `Color`   | `Color.FromArgb(30, 41, 59)`  | Appearance - Header | Text color for header row values (normal, alternate, and expanded states).                          |
-| `DetailHeaderForeColor`  | `Color`   | `Color.FromArgb(55, 48, 163)` | Appearance - Detail | Header text color inside each expanded detail card.                                                 |
-| `DetailCardBackColor`    | `Color`   | `Color.White`                 | Appearance - Detail | Background color of the expanded detail card.                                                       |
-| `DetailFooterFormat`     | `String`  | `"{0} baris rincian"`         | Appearance - Detail | Footer text format displaying the detail row count (`{0}` is replaced with the count).              |
-| `EmptyDetailText`        | `String`  | `"Tidak ada data rincian."`   | Appearance - Detail | Message displayed inside the detail footer when a Header row has no child records.                  |
-| `FilterVisibleByDefault` | `Boolean` | `False`                       | Behavior            | Controls whether the inline filter bar is shown (`True`) or hidden (`False`) initially.             |
-
-#### Column Formatting Properties (`HashSet(Of String)`)
-
-All sets use `StringComparer.OrdinalIgnoreCase`.
-
-| Name              | Default Values                                                            | Formatting & Alignment                                         |
-| :---------------- | :------------------------------------------------------------------------ | :------------------------------------------------------------- |
-| `DateColumns`     | `{"Transaksi_Date"}`                                                      | Formatted as `dd/MM/yyyy` (`id-ID`), aligned **MiddleCenter**. |
-| `CurrencyColumns` | `{"Amount", "PPN", "Total_Amount", "Harga_Satuan", "Diskon", "Subtotal"}` | Formatted as `N0` (`id-ID`), aligned **MiddleRight**.          |
-| `IntegerColumns`  | `{"Qty"}`                                                                 | Formatted as `N0` (`id-ID`), aligned **MiddleRight**.          |
-
-#### Main Methods
-
-| Method                                                        | Description                                                                                                                 |
-| :------------------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------- |
-| `SetData(headerTable As DataTable, detailTable As DataTable)` | Binds Header and Detail tables, rebuilds columns, builds relational lookups, generates filter boxes, and renders grid rows. |
-
----
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `HeaderKeyColumn` | `String` | `"Transaksi_No"` | Primary key column name in the Header table. |
+| `DetailKeyColumn` | `String` | `"Transaksi_No"` | Foreign key column name in the Detail table used to match Header rows. |
+| `ColumnHeaderForeColor` | `Color` | Theme color | Text color for the main column headers. |
+| `HeaderValueForeColor` | `Color` | `Color.FromArgb(30, 41, 59)` | Text color for Header row values. |
+| `DetailHeaderForeColor` | `Color` | `Color.FromArgb(55, 48, 163)` | Text color for Detail card column headers. |
+| `DetailCardBackColor` | `Color` | `Color.White` | Background color for Detail cards. |
+| `DetailFooterFormat` | `String` | `"{0} baris rincian"` | Format string for the Detail card footer count. |
+| `EmptyDetailText` | `String` | `"Tidak ada data rincian."` | Text shown when a Header row has no Detail records. |
+| `FilterVisibleByDefault` | `Boolean` | `False` | Shows the inline filter bar automatically when the form loads. |
+| `DateColumns` | `HashSet(Of String)` | `{"Transaksi_Date"}` | Columns formatted as dates (`dd/MM/yyyy`). |
+| `CurrencyColumns` | `HashSet(Of String)` | `{"Amount", "PPN", "Total_Amount", "Harga_Satuan", "Diskon", "Subtotal"}` | Right-aligned columns formatted as currency/numbers (`N0`). |
+| `IntegerColumns` | `HashSet(Of String)` | `{"Qty"}` | Right-aligned columns formatted as integers (`N0`). |
 
 ## License
 
