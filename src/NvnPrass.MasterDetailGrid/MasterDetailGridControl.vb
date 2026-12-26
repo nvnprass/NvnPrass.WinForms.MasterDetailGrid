@@ -121,6 +121,10 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
         Public Property CurrencyColumns As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase) From {"Amount", "PPN", "Total_Amount", "Harga_Satuan", "Diskon", "Subtotal"}
         Public Property IntegerColumns As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase) From {"Qty"}
 
+        ' Kolom relasi tetap dibaca oleh SetData/BuildDetailLookup, tapi tidak ditampilkan di grid/filter/kartu detail
+        Public Property HiddenHeaderColumns As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
+        Public Property HiddenDetailColumns As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
+
         Public Sub New()
             Me.SetStyle(ControlStyles.AllPaintingInWmPaint Or ControlStyles.UserPaint Or ControlStyles.OptimizedDoubleBuffer, False)
             Me.DoubleBuffered = True
@@ -401,6 +405,36 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
             Next
         End Sub
 
+        Private Function IsHeaderColumnHidden(colName As String) As Boolean
+            Return HiddenHeaderColumns IsNot Nothing AndAlso HiddenHeaderColumns.Contains(colName)
+        End Function
+
+        Private Function IsDetailColumnHidden(colName As String) As Boolean
+            Return HiddenDetailColumns IsNot Nothing AndAlso HiddenDetailColumns.Contains(colName)
+        End Function
+
+        Private Function GetVisibleHeaderColumns() As List(Of DataColumn)
+            Dim result As New List(Of DataColumn)()
+            If dtHeader Is Nothing Then Return result
+            For Each c As DataColumn In dtHeader.Columns
+                If Not IsHeaderColumnHidden(c.ColumnName) Then
+                    result.Add(c)
+                End If
+            Next
+            Return result
+        End Function
+
+        Private Function GetVisibleDetailColumns() As List(Of DataColumn)
+            Dim result As New List(Of DataColumn)()
+            If dtDetail Is Nothing Then Return result
+            For Each c As DataColumn In dtDetail.Columns
+                If Not IsDetailColumnHidden(c.ColumnName) Then
+                    result.Add(c)
+                End If
+            Next
+            Return result
+        End Function
+
         Private Function GetColumnAlignment(colName As String) As DataGridViewContentAlignment
             If CurrencyColumns.Contains(colName) OrElse IntegerColumns.Contains(colName) Then
                 Return DataGridViewContentAlignment.MiddleRight
@@ -429,12 +463,13 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
             }
             dgvMain.Columns.Add(colToggle)
 
-            For Each c As DataColumn In dtHeader.Columns
+            Dim visibleCols = GetVisibleHeaderColumns()
+            For Each c As DataColumn In visibleCols
                 Dim align = GetColumnAlignment(c.ColumnName)
                 Dim col As New DataGridViewTextBoxColumn With {
                     .Name = c.ColumnName,
                     .HeaderText = c.ColumnName,
-                    .MinimumWidth = 85,
+                    .MinimumWidth = 72,
                     .SortMode = DataGridViewColumnSortMode.Programmatic
                 }
                 col.HeaderCell.Style.Alignment = align
@@ -450,13 +485,12 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
                 dgvMain.Columns.Add(col)
             Next
 
-            If dtHeader.Columns.Count > 0 Then
-                If String.IsNullOrWhiteSpace(sortColumn) OrElse Not dtHeader.Columns.Contains(sortColumn) Then
-                    sortColumn = HeaderKeyColumn
-                    If Not dtHeader.Columns.Contains(sortColumn) Then
-                        sortColumn = dtHeader.Columns(0).ColumnName
-                    End If
+            If visibleCols.Count > 0 Then
+                If String.IsNullOrWhiteSpace(sortColumn) OrElse Not dgvMain.Columns.Contains(sortColumn) OrElse sortColumn = "colToggle" Then
+                    sortColumn = If(dgvMain.Columns.Contains(HeaderKeyColumn), HeaderKeyColumn, visibleCols(0).ColumnName)
                 End If
+            Else
+                sortColumn = ""
             End If
         End Sub
 
@@ -472,8 +506,8 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
 
             If scaleFromLocked AndAlso lockedColumnWidths.Count > 0 AndAlso lastLockedGridWidth > 0 Then
                 Dim totalLocked = 0
-                For Each col As DataGridViewColumn In dgvMain.Columns
-                    If col.Name = "colToggle" Then Continue For
+                For i As Integer = 1 To dgvMain.Columns.Count - 1
+                    Dim col = dgvMain.Columns(i)
                     Dim w As Integer
                     If lockedColumnWidths.TryGetValue(col.Name, w) Then
                         totalLocked += w
@@ -488,7 +522,7 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
                         For i As Integer = 1 To dgvMain.Columns.Count - 1
                             Dim col = dgvMain.Columns(i)
                             Dim baseW As Integer
-                            If Not lockedColumnWidths.TryGetValue(col.Name, baseW) Then baseW = 120
+                            If Not lockedColumnWidths.TryGetValue(col.Name, baseW) Then baseW = 110
                             Dim newW = If(i = dgvMain.Columns.Count - 1,
                                           Math.Max(col.MinimumWidth, availWidth - running),
                                           Math.Max(col.MinimumWidth, CInt(Math.Round(baseW * ratio))))
@@ -540,7 +574,7 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
 
             If dtHeader Is Nothing Then Exit Sub
 
-            For Each c As DataColumn In dtHeader.Columns
+            For Each c As DataColumn In GetVisibleHeaderColumns()
                 Dim tb As New TextBox With {
                     .Name = "txtFilter_" & c.ColumnName,
                     .Tag = c.ColumnName,
@@ -574,7 +608,7 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
                 e.Handled = True
             ElseIf e.KeyCode = Keys.Down AndAlso dgvMain.Rows.Count > 0 Then
                 dgvMain.Focus()
-                If dgvMain.CurrentCell Is Nothing Then
+                If dgvMain.CurrentCell Is Nothing AndAlso dgvMain.Columns.Count > 1 Then
                     dgvMain.CurrentCell = dgvMain.Rows(0).Cells(1)
                 End If
                 e.Handled = True
@@ -633,7 +667,7 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
         End Sub
 
         Private Sub mnuExpandAll_Click(sender As Object, e As EventArgs)
-            If dtHeader Is Nothing Then Exit Sub
+            If dtHeader Is Nothing OrElse Not dtHeader.Columns.Contains(HeaderKeyColumn) Then Exit Sub
             expandedKeys.Clear()
             For Each r As DataRow In dtHeader.Rows
                 Dim k = Convert.ToString(r(HeaderKeyColumn)).Trim()
@@ -674,7 +708,7 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
             isApplyingColumnWidths = True
             Try
                 If editedIdx < lastIdx Then
-                    Dim minOtherSpace = (lastIdx - editedIdx) * 85
+                    Dim minOtherSpace = (lastIdx - editedIdx) * 72
                     Dim sumBefore = 0
                     For i As Integer = 1 To editedIdx - 1
                         sumBefore += dgvMain.Columns(i).Width
@@ -751,12 +785,12 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
         End Sub
 
         Private Function DetailMatchesQuery(keyVal As String, query As String) As Boolean
-            If Not searchInDetail Then Return False
+            If Not searchInDetail OrElse dtDetail Is Nothing Then Return False
             Dim list As List(Of DataRow) = Nothing
             If Not detailLookupByKey.TryGetValue(keyVal, list) Then Return False
 
             For Each dRow In list
-                For Each c As DataColumn In dtDetail.Columns
+                For Each c As DataColumn In GetVisibleDetailColumns()
                     Dim txt = FormatValue(c.ColumnName, dRow(c))
                     If txt.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 Then
                         Return True
@@ -782,7 +816,9 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
             Next
 
             Dim dir = If(sortAscending, "ASC", "DESC")
-            Dim sortExpr = If(String.IsNullOrWhiteSpace(sortColumn), "", $"[{sortColumn}] {dir}")
+            Dim sortExpr = If(String.IsNullOrWhiteSpace(sortColumn) OrElse Not dtHeader.Columns.Contains(sortColumn),
+                              "",
+                              $"[{sortColumn}] {dir}")
             Dim rows = dtHeader.Select("", sortExpr)
 
             If activeFilters.Count = 0 Then
@@ -790,9 +826,10 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
                 Return rows
             End If
 
+            Dim hasHeaderKey = dtHeader.Columns.Contains(HeaderKeyColumn)
             Dim matched As New List(Of DataRow)(rows.Length)
             For Each r In rows
-                Dim keyVal = Convert.ToString(r(HeaderKeyColumn)).Trim()
+                Dim keyVal = If(hasHeaderKey, Convert.ToString(r(HeaderKeyColumn)).Trim(), "")
                 Dim ok = True
                 For Each f In activeFilters
                     Dim formatted = FormatValue(f.Item1.ColumnName, r(f.Item1))
@@ -822,7 +859,7 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
         End Sub
 
         Private Function CreateHeaderGridRow(hRow As DataRow, isExpanded As Boolean, isAlt As Boolean) As DataGridViewRow
-            Dim keyVal = Convert.ToString(hRow(HeaderKeyColumn)).Trim()
+            Dim keyVal = If(dtHeader.Columns.Contains(HeaderKeyColumn), Convert.ToString(hRow(HeaderKeyColumn)).Trim(), "")
             Dim gRow As New DataGridViewRow With {.Height = 34}
             gRow.CreateCells(dgvMain)
             gRow.Tag = New RowMeta With {
@@ -833,9 +870,11 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
             }
             gRow.Cells(0).ToolTipText = If(isExpanded, $"Collapse {keyVal}", $"Expand {keyVal}")
 
-            For i As Integer = 0 To dtHeader.Columns.Count - 1
-                Dim c = dtHeader.Columns(i)
-                gRow.Cells(i + 1).Value = FormatValue(c.ColumnName, hRow(c))
+            For i As Integer = 1 To dgvMain.Columns.Count - 1
+                Dim colName = dgvMain.Columns(i).Name
+                If dtHeader.Columns.Contains(colName) Then
+                    gRow.Cells(i).Value = FormatValue(colName, hRow(colName))
+                End If
             Next
 
             ApplyHeaderExpandedStyle(gRow, isExpanded, isAlt)
@@ -974,11 +1013,12 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
             Dim headerRows = GetFilteredAndSortedHeaders()
             lblFilterSummary.Text = $"{visibleHeaderCount} / {totalHeaderCount}"
 
+            Dim hasHeaderKey = dtHeader.Columns.Contains(HeaderKeyColumn)
             Dim batch As New List(Of DataGridViewRow)(headerRows.Length * 4)
 
             For idx As Integer = 0 To headerRows.Length - 1
                 Dim hRow = headerRows(idx)
-                Dim keyVal = Convert.ToString(hRow(HeaderKeyColumn)).Trim()
+                Dim keyVal = If(hasHeaderKey, Convert.ToString(hRow(HeaderKeyColumn)).Trim(), "")
                 Dim isExpanded = expandedKeys.Contains(keyVal)
                 Dim isAlt = ((idx Mod 2) = 1)
                 batch.Add(CreateHeaderGridRow(hRow, isExpanded, isAlt))
@@ -1114,9 +1154,9 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
                     vals.Add(Convert.ToString(r.Cells(i).Value))
                 Next
                 Clipboard.SetText(String.Join(vbTab, vals))
-            ElseIf meta.DetailRow IsNot Nothing Then
+            ElseIf meta.DetailRow IsNot Nothing AndAlso dtDetail IsNot Nothing Then
                 Dim vals As New List(Of String)()
-                For Each c As DataColumn In dtDetail.Columns
+                For Each c As DataColumn In GetVisibleDetailColumns()
                     vals.Add(FormatValue(c.ColumnName, meta.DetailRow(c)))
                 Next
                 Clipboard.SetText(String.Join(vbTab, vals))
@@ -1449,7 +1489,8 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
         End Sub
 
         Private Sub DrawDetailColumns(g As Graphics, cardRect As Rectangle, isHeader As Boolean, dRow As DataRow)
-            Dim colCount = dtDetail.Columns.Count
+            Dim visibleCols = GetVisibleDetailColumns()
+            Dim colCount = visibleCols.Count
             If colCount = 0 Then Exit Sub
 
             Dim leftOffset = cardRect.Left + 12
@@ -1460,14 +1501,14 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
             Dim totalWeight = 0.0
 
             For i As Integer = 0 To colCount - 1
-                Dim colName = dtDetail.Columns(i).ColumnName
+                Dim colName = visibleCols(i).ColumnName
                 Dim w = 1.0
                 If String.Equals(colName, DetailKeyColumn, StringComparison.OrdinalIgnoreCase) Then
-                    w = 1.35
-                ElseIf colName.IndexOf("Nama", StringComparison.OrdinalIgnoreCase) >= 0 OrElse colName.IndexOf("Deskripsi", StringComparison.OrdinalIgnoreCase) >= 0 Then
-                    w = 1.9
-                ElseIf CurrencyColumns.Contains(colName) Then
                     w = 1.25
+                ElseIf colName.IndexOf("Nama", StringComparison.OrdinalIgnoreCase) >= 0 OrElse colName.IndexOf("Deskripsi", StringComparison.OrdinalIgnoreCase) >= 0 Then
+                    w = 1.85
+                ElseIf CurrencyColumns.Contains(colName) Then
+                    w = 1.2
                 ElseIf IntegerColumns.Contains(colName) Then
                     w = 0.75
                 Else
@@ -1477,12 +1518,13 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
                 totalWeight += w
             Next
 
+            Dim minColWidth = If(colCount >= 6, 36, 48)
             Dim running = 0
             For i As Integer = 0 To colCount - 1
                 If i = colCount - 1 Then
-                    widths(i) = Math.Max(48, usableWidth - running)
+                    widths(i) = Math.Max(minColWidth, usableWidth - running)
                 Else
-                    widths(i) = Math.Max(48, CInt(Math.Floor(usableWidth * (weights(i) / totalWeight))))
+                    widths(i) = Math.Max(minColWidth, CInt(Math.Floor(usableWidth * (weights(i) / totalWeight))))
                     running += widths(i)
                 End If
             Next
@@ -1496,7 +1538,7 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
                     Using dividerPen As New Pen(Color.FromArgb(226, 232, 240))
                         Dim curLeft = leftOffset
                         For i As Integer = 0 To colCount - 1
-                            Dim col = dtDetail.Columns(i)
+                            Dim col = visibleCols(i)
                             Dim isNumeric = CurrencyColumns.Contains(col.ColumnName) OrElse IntegerColumns.Contains(col.ColumnName)
                             Dim w = widths(i)
 
@@ -1509,7 +1551,7 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
                                 sf.LineAlignment = StringAlignment.Center
                                 sf.Alignment = If(isNumeric, StringAlignment.Far, StringAlignment.Near)
                                 sf.Trimming = StringTrimming.EllipsisCharacter
-                                Dim cellRect As New Rectangle(curLeft, cardRect.Top, Math.Max(20, w - 10), cardRect.Height)
+                                Dim cellRect As New Rectangle(curLeft, cardRect.Top, Math.Max(16, w - 10), cardRect.Height)
                                 Dim txt = If(isHeader, col.ColumnName, If(dRow Is Nothing, "", FormatValue(col.ColumnName, dRow(col))))
                                 g.DrawString(txt, f, textBrush, cellRect, sf)
                             Finally
