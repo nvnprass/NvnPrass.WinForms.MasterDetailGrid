@@ -1670,9 +1670,6 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
                 fontFilter.Dispose()
                 fontSummary.Dispose()
                 fontEmptyState.Dispose()
-                styleHeaderNormal.Dispose()
-                styleHeaderAlt.Dispose()
-                styleHeaderExpanded.Dispose()
                 toolTipMain.Dispose()
             End If
             MyBase.Dispose(disposing)
