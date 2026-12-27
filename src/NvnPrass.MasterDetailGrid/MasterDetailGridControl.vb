@@ -130,13 +130,64 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
         Public Property HiddenHeaderColumns As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
         Public Property HiddenDetailColumns As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
 
-        ' Alignment per kolom (key = nama kolom, value = Left / Center / Right)
+        ' Override alignment per kolom
+        Public Property HeaderTitleAlignments As New Dictionary(Of String, ColumnAlign)(StringComparer.OrdinalIgnoreCase)
         Public Property HeaderValueAlignments As New Dictionary(Of String, ColumnAlign)(StringComparer.OrdinalIgnoreCase)
         Public Property DetailHeaderAlignments As New Dictionary(Of String, ColumnAlign)(StringComparer.OrdinalIgnoreCase)
+        Public Property DetailValueAlignments As New Dictionary(Of String, ColumnAlign)(StringComparer.OrdinalIgnoreCase)
 
-        ' Alignment default bila kolom tidak terdaftar di dictionary di atas
-        Public Property DefaultHeaderValueAlignment As ColumnAlign = ColumnAlign.Left
-        Public Property DefaultDetailHeaderAlignment As ColumnAlign = ColumnAlign.Left
+        Private _defaultHeaderTitleAlignment As ColumnAlign = ColumnAlign.Left
+        Private _defaultHeaderValueAlignment As ColumnAlign = ColumnAlign.Left
+        Private _defaultDetailHeaderAlignment As ColumnAlign = ColumnAlign.Left
+        Private _defaultDetailValueAlignment As ColumnAlign = ColumnAlign.Left
+
+        Private _hasCustomHeaderTitleDefault As Boolean = False
+        Private _hasCustomHeaderValueDefault As Boolean = False
+        Private _hasCustomDetailHeaderDefault As Boolean = False
+        Private _hasCustomDetailValueDefault As Boolean = False
+
+        Public Property DefaultHeaderTitleAlignment As ColumnAlign
+            Get
+                Return _defaultHeaderTitleAlignment
+            End Get
+            Set(value As ColumnAlign)
+                _defaultHeaderTitleAlignment = value
+                _hasCustomHeaderTitleDefault = True
+            End Set
+        End Property
+
+        Public Property DefaultHeaderValueAlignment As ColumnAlign
+            Get
+                Return _defaultHeaderValueAlignment
+            End Get
+            Set(value As ColumnAlign)
+                _defaultHeaderValueAlignment = value
+                _hasCustomHeaderValueDefault = True
+            End Set
+        End Property
+
+        Public Property DefaultDetailHeaderAlignment As ColumnAlign
+            Get
+                Return _defaultDetailHeaderAlignment
+            End Get
+            Set(value As ColumnAlign)
+                _defaultDetailHeaderAlignment = value
+                _hasCustomDetailHeaderDefault = True
+            End Set
+        End Property
+
+        Public Property DefaultDetailValueAlignment As ColumnAlign
+            Get
+                Return _defaultDetailValueAlignment
+            End Get
+            Set(value As ColumnAlign)
+                _defaultDetailValueAlignment = value
+                _hasCustomDetailValueDefault = True
+            End Set
+        End Property
+
+        ' Jika True, auto-align Currency/Integer/Date diabaikan dan semua kolom mengikuti Default* / dictionary.
+        Public Property OverrideAutoAlignWithDefaults As Boolean = False
 
         Public Sub New()
             Me.SetStyle(ControlStyles.AllPaintingInWmPaint Or ControlStyles.UserPaint Or ControlStyles.OptimizedDoubleBuffer, False)
@@ -448,18 +499,36 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
             Return result
         End Function
 
-        Private Function ResolveHeaderValueAlign(colName As String) As ColumnAlign
-            Dim align As ColumnAlign
-            If HeaderValueAlignments IsNot Nothing AndAlso HeaderValueAlignments.TryGetValue(colName, align) Then
-                Return align
-            End If
+        Private Function GetSmartDefaultAlign(colName As String, fallback As ColumnAlign) As ColumnAlign
             If CurrencyColumns.Contains(colName) OrElse IntegerColumns.Contains(colName) Then
                 Return ColumnAlign.Right
             End If
             If DateColumns.Contains(colName) Then
                 Return ColumnAlign.Center
             End If
-            Return DefaultHeaderValueAlignment
+            Return fallback
+        End Function
+
+        Private Function ResolveHeaderTitleAlign(colName As String) As ColumnAlign
+            Dim align As ColumnAlign
+            If HeaderTitleAlignments IsNot Nothing AndAlso HeaderTitleAlignments.TryGetValue(colName, align) Then
+                Return align
+            End If
+            If OverrideAutoAlignWithDefaults OrElse _hasCustomHeaderTitleDefault Then
+                Return _defaultHeaderTitleAlignment
+            End If
+            Return GetSmartDefaultAlign(colName, _defaultHeaderTitleAlignment)
+        End Function
+
+        Private Function ResolveHeaderValueAlign(colName As String) As ColumnAlign
+            Dim align As ColumnAlign
+            If HeaderValueAlignments IsNot Nothing AndAlso HeaderValueAlignments.TryGetValue(colName, align) Then
+                Return align
+            End If
+            If OverrideAutoAlignWithDefaults OrElse _hasCustomHeaderValueDefault Then
+                Return _defaultHeaderValueAlignment
+            End If
+            Return GetSmartDefaultAlign(colName, _defaultHeaderValueAlignment)
         End Function
 
         Private Function ResolveDetailHeaderAlign(colName As String) As ColumnAlign
@@ -467,13 +536,21 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
             If DetailHeaderAlignments IsNot Nothing AndAlso DetailHeaderAlignments.TryGetValue(colName, align) Then
                 Return align
             End If
-            If CurrencyColumns.Contains(colName) OrElse IntegerColumns.Contains(colName) Then
-                Return ColumnAlign.Right
+            If OverrideAutoAlignWithDefaults OrElse _hasCustomDetailHeaderDefault Then
+                Return _defaultDetailHeaderAlignment
             End If
-            If DateColumns.Contains(colName) Then
-                Return ColumnAlign.Center
+            Return GetSmartDefaultAlign(colName, _defaultDetailHeaderAlignment)
+        End Function
+
+        Private Function ResolveDetailValueAlign(colName As String) As ColumnAlign
+            Dim align As ColumnAlign
+            If DetailValueAlignments IsNot Nothing AndAlso DetailValueAlignments.TryGetValue(colName, align) Then
+                Return align
             End If
-            Return DefaultDetailHeaderAlignment
+            If OverrideAutoAlignWithDefaults OrElse _hasCustomDetailValueDefault Then
+                Return _defaultDetailValueAlignment
+            End If
+            Return GetSmartDefaultAlign(colName, _defaultDetailValueAlignment)
         End Function
 
         Private Shared Function ToGridAlignment(align As ColumnAlign) As DataGridViewContentAlignment
@@ -518,6 +595,7 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
 
             Dim visibleCols = GetVisibleHeaderColumns()
             For Each c As DataColumn In visibleCols
+                Dim titleAlign = ToGridAlignment(ResolveHeaderTitleAlign(c.ColumnName))
                 Dim valueAlign = ToGridAlignment(ResolveHeaderValueAlign(c.ColumnName))
                 Dim col As New DataGridViewTextBoxColumn With {
                     .Name = c.ColumnName,
@@ -525,7 +603,7 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
                     .MinimumWidth = 72,
                     .SortMode = DataGridViewColumnSortMode.Programmatic
                 }
-                col.HeaderCell.Style.Alignment = valueAlign
+                col.HeaderCell.Style.Alignment = titleAlign
                 col.HeaderCell.ContextMenuStrip = ctxHeaderMenu
                 col.DefaultCellStyle = styleHeaderNormal.Clone()
                 col.DefaultCellStyle.Alignment = valueAlign
@@ -851,22 +929,6 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
                 Next
             Next
             Return False
-        End Function
-
-        Private Shared Function EscapeRowFilterValue(raw As String) As String
-            ' Escape karakter khusus DataView.RowFilter
-            Dim sb As New System.Text.StringBuilder(raw.Length)
-            For Each ch As Char In raw
-                Select Case ch
-                    Case "'"c : sb.Append("''")
-                    Case "["c : sb.Append("[[]")
-                    Case "]"c : sb.Append("[]]")
-                    Case "*"c : sb.Append("[*]")
-                    Case "%"c : sb.Append("[%]")
-                    Case Else : sb.Append(ch)
-                End Select
-            Next
-            Return sb.ToString()
         End Function
 
         Private Function GetFilteredAndSortedHeaders() As DataRow()
@@ -1330,7 +1392,20 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
                         g.DrawLine(p, cx, cy + 2.0F, cx + 3.5F, cy - 1.5F)
                     End Using
                 Else
-                    e.PaintContent(e.CellBounds)
+                    Dim colName = dgvMain.Columns(e.ColumnIndex).Name
+                    Dim alignEnum = ResolveHeaderTitleAlign(colName)
+                    Using txtBrush As New SolidBrush(dgvMain.ColumnHeadersDefaultCellStyle.ForeColor)
+                        Dim sf As New StringFormat()
+                        Try
+                            sf.LineAlignment = StringAlignment.Center
+                            sf.Alignment = ToStringAlignment(alignEnum)
+                            sf.Trimming = StringTrimming.EllipsisCharacter
+                            Dim textRect As New Rectangle(e.CellBounds.Left + 8, e.CellBounds.Top, Math.Max(8, e.CellBounds.Width - 16), e.CellBounds.Height)
+                            g.DrawString(dgvMain.Columns(e.ColumnIndex).HeaderText, fontColumnHeader, txtBrush, textRect, sf)
+                        Finally
+                            sf.Dispose()
+                        End Try
+                    End Using
                 End If
 
                 g.SmoothingMode = prevSmooth
@@ -1616,7 +1691,7 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
 
                             Dim alignEnum = If(isHeader,
                                                ResolveDetailHeaderAlign(col.ColumnName),
-                                               ResolveHeaderValueAlign(col.ColumnName))
+                                               ResolveDetailValueAlign(col.ColumnName))
 
                             Dim sf As New StringFormat()
                             Try
