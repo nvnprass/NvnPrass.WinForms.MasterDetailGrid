@@ -2,3 +2,4 @@ artifacts/
 resolved.csproj
 build.binlog
 *.bak*
+.vscode

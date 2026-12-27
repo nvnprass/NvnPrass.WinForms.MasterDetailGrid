@@ -92,6 +92,12 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
 
         Private ReadOnly cultureID As New CultureInfo("id-ID")
 
+        Public Enum ColumnAlign
+            [Left] = 0
+            [Center] = 1
+            [Right] = 2
+        End Enum
+
         Private Enum RowKind
             HeaderRow
             DetailHeaderBar
@@ -121,9 +127,16 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
         Public Property CurrencyColumns As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase) From {"Amount", "PPN", "Total_Amount", "Harga_Satuan", "Diskon", "Subtotal"}
         Public Property IntegerColumns As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase) From {"Qty"}
 
-        ' Kolom relasi tetap dibaca oleh SetData/BuildDetailLookup, tapi tidak ditampilkan di grid/filter/kartu detail
         Public Property HiddenHeaderColumns As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
         Public Property HiddenDetailColumns As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
+
+        ' Alignment per kolom (key = nama kolom, value = Left / Center / Right)
+        Public Property HeaderValueAlignments As New Dictionary(Of String, ColumnAlign)(StringComparer.OrdinalIgnoreCase)
+        Public Property DetailHeaderAlignments As New Dictionary(Of String, ColumnAlign)(StringComparer.OrdinalIgnoreCase)
+
+        ' Alignment default bila kolom tidak terdaftar di dictionary di atas
+        Public Property DefaultHeaderValueAlignment As ColumnAlign = ColumnAlign.Left
+        Public Property DefaultDetailHeaderAlignment As ColumnAlign = ColumnAlign.Left
 
         Public Sub New()
             Me.SetStyle(ControlStyles.AllPaintingInWmPaint Or ControlStyles.UserPaint Or ControlStyles.OptimizedDoubleBuffer, False)
@@ -435,14 +448,54 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
             Return result
         End Function
 
-        Private Function GetColumnAlignment(colName As String) As DataGridViewContentAlignment
+        Private Function ResolveHeaderValueAlign(colName As String) As ColumnAlign
+            Dim align As ColumnAlign
+            If HeaderValueAlignments IsNot Nothing AndAlso HeaderValueAlignments.TryGetValue(colName, align) Then
+                Return align
+            End If
             If CurrencyColumns.Contains(colName) OrElse IntegerColumns.Contains(colName) Then
-                Return DataGridViewContentAlignment.MiddleRight
+                Return ColumnAlign.Right
             End If
             If DateColumns.Contains(colName) Then
-                Return DataGridViewContentAlignment.MiddleCenter
+                Return ColumnAlign.Center
             End If
-            Return DataGridViewContentAlignment.MiddleLeft
+            Return DefaultHeaderValueAlignment
+        End Function
+
+        Private Function ResolveDetailHeaderAlign(colName As String) As ColumnAlign
+            Dim align As ColumnAlign
+            If DetailHeaderAlignments IsNot Nothing AndAlso DetailHeaderAlignments.TryGetValue(colName, align) Then
+                Return align
+            End If
+            If CurrencyColumns.Contains(colName) OrElse IntegerColumns.Contains(colName) Then
+                Return ColumnAlign.Right
+            End If
+            If DateColumns.Contains(colName) Then
+                Return ColumnAlign.Center
+            End If
+            Return DefaultDetailHeaderAlignment
+        End Function
+
+        Private Shared Function ToGridAlignment(align As ColumnAlign) As DataGridViewContentAlignment
+            Select Case align
+                Case ColumnAlign.Center
+                    Return DataGridViewContentAlignment.MiddleCenter
+                Case ColumnAlign.Right
+                    Return DataGridViewContentAlignment.MiddleRight
+                Case Else
+                    Return DataGridViewContentAlignment.MiddleLeft
+            End Select
+        End Function
+
+        Private Shared Function ToStringAlignment(align As ColumnAlign) As StringAlignment
+            Select Case align
+                Case ColumnAlign.Center
+                    Return StringAlignment.Center
+                Case ColumnAlign.Right
+                    Return StringAlignment.Far
+                Case Else
+                    Return StringAlignment.Near
+            End Select
         End Function
 
         Private Sub RebuildColumns()
@@ -465,17 +518,17 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
 
             Dim visibleCols = GetVisibleHeaderColumns()
             For Each c As DataColumn In visibleCols
-                Dim align = GetColumnAlignment(c.ColumnName)
+                Dim valueAlign = ToGridAlignment(ResolveHeaderValueAlign(c.ColumnName))
                 Dim col As New DataGridViewTextBoxColumn With {
                     .Name = c.ColumnName,
                     .HeaderText = c.ColumnName,
                     .MinimumWidth = 72,
                     .SortMode = DataGridViewColumnSortMode.Programmatic
                 }
-                col.HeaderCell.Style.Alignment = align
+                col.HeaderCell.Style.Alignment = valueAlign
                 col.HeaderCell.ContextMenuStrip = ctxHeaderMenu
                 col.DefaultCellStyle = styleHeaderNormal.Clone()
-                col.DefaultCellStyle.Alignment = align
+                col.DefaultCellStyle.Alignment = valueAlign
                 If String.Equals(c.ColumnName, HeaderKeyColumn, StringComparison.OrdinalIgnoreCase) Then
                     col.DefaultCellStyle.Font = fontHeaderKey
                     col.DefaultCellStyle.ForeColor = colorAccent
@@ -798,6 +851,22 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
                 Next
             Next
             Return False
+        End Function
+
+        Private Shared Function EscapeRowFilterValue(raw As String) As String
+            ' Escape karakter khusus DataView.RowFilter
+            Dim sb As New System.Text.StringBuilder(raw.Length)
+            For Each ch As Char In raw
+                Select Case ch
+                    Case "'"c : sb.Append("''")
+                    Case "["c : sb.Append("[[]")
+                    Case "]"c : sb.Append("[]]")
+                    Case "*"c : sb.Append("[*]")
+                    Case "%"c : sb.Append("[%]")
+                    Case Else : sb.Append(ch)
+                End Select
+            Next
+            Return sb.ToString()
         End Function
 
         Private Function GetFilteredAndSortedHeaders() As DataRow()
@@ -1539,17 +1608,20 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
                         Dim curLeft = leftOffset
                         For i As Integer = 0 To colCount - 1
                             Dim col = visibleCols(i)
-                            Dim isNumeric = CurrencyColumns.Contains(col.ColumnName) OrElse IntegerColumns.Contains(col.ColumnName)
                             Dim w = widths(i)
 
                             If i > 0 Then
                                 g.DrawLine(dividerPen, curLeft - 5, cardRect.Top + 5, curLeft - 5, cardRect.Bottom - 5)
                             End If
 
+                            Dim alignEnum = If(isHeader,
+                                               ResolveDetailHeaderAlign(col.ColumnName),
+                                               ResolveHeaderValueAlign(col.ColumnName))
+
                             Dim sf As New StringFormat()
                             Try
                                 sf.LineAlignment = StringAlignment.Center
-                                sf.Alignment = If(isNumeric, StringAlignment.Far, StringAlignment.Near)
+                                sf.Alignment = ToStringAlignment(alignEnum)
                                 sf.Trimming = StringTrimming.EllipsisCharacter
                                 Dim cellRect As New Rectangle(curLeft, cardRect.Top, Math.Max(16, w - 10), cardRect.Height)
                                 Dim txt = If(isHeader, col.ColumnName, If(dRow Is Nothing, "", FormatValue(col.ColumnName, dRow(col))))
@@ -1598,6 +1670,9 @@ Namespace NvnPrass.WinForms.MasterDetailGrid
                 fontFilter.Dispose()
                 fontSummary.Dispose()
                 fontEmptyState.Dispose()
+                styleHeaderNormal.Dispose()
+                styleHeaderAlt.Dispose()
+                styleHeaderExpanded.Dispose()
                 toolTipMain.Dispose()
             End If
             MyBase.Dispose(disposing)
